@@ -24,14 +24,17 @@ export function createLoop(draw: (now: number, elapsed: number) => boolean) {
 /** Follows the pointer over `area`. Positions are relative to `canvas`. */
 export function createTouch(canvas: HTMLElement, area: HTMLElement, wake: () => void) {
   let isActive = false;
+  // A tap is shorter than the rise, so the level always gets to the top first.
+  let isRising = false;
   const touch = {
     x: 0,
     y: 0,
     level: 0,
     /** Returns whether the level is still changing. */
     update(elapsed: number) {
-      touch.level = clamp(touch.level + (isActive ? elapsed / RISE_MS : -elapsed / FADE_MS));
-      return isActive ? touch.level < 1 : touch.level > 0;
+      touch.level = clamp(touch.level + (isRising ? elapsed / RISE_MS : -elapsed / FADE_MS));
+      if (touch.level === 1) isRising = isActive;
+      return isRising ? touch.level < 1 : touch.level > 0;
     },
   };
 
@@ -39,7 +42,7 @@ export function createTouch(canvas: HTMLElement, area: HTMLElement, wake: () => 
     const box = canvas.getBoundingClientRect();
     touch.x = event.clientX - box.left;
     touch.y = event.clientY - box.top;
-    isActive = true;
+    isActive = isRising = true;
     wake();
   }
   function release() {

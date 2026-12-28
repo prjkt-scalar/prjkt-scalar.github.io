@@ -7,6 +7,8 @@ const PETAL_POINTS = 44;
 const STAR_POINTS = 12;
 const OPEN_MS = 1500;
 const LOGO_RADIUS = 128;
+const BEND = 95;
+const MIN_BEND_PX = 64; // more than a finger covers
 
 const vertex = `#version 300 es
 in vec2 corner;
@@ -22,6 +24,7 @@ uniform vec2 size;
 uniform vec2 center;
 uniform float scale;
 uniform vec3 pointer;
+uniform float bend;
 uniform float opened;
 uniform float reach;
 uniform vec3 colors[3];
@@ -54,7 +57,7 @@ void main() {
   float pixel = 1.0 / scale;
 
   vec2 q = (point - pointer.xy) / scale;
-  float bent = d + pointer.z * 46.0 * exp(-dot(q, q) / 9000.0) * smoothstep(0.0, 60.0, d);
+  float bent = d + pointer.z * 0.48 * bend * exp(-dot(q, q) / (bend * bend)) * smoothstep(0.0, 60.0, d);
   float ring = (bent - START) / STEP;
   // Like LogoRingsView, rings get thinner further out.
   float width = 0.64 * (1.0 - clamp(d / reach, 0.0, 1.0)) * step(0.0, ring);
@@ -109,8 +112,8 @@ function start(gl: WebGL2RenderingContext) {
   const star = [...getPoints(paths[4], STAR_POINTS - 1, 0.25), [-50, -50]];
   gl.uniform2fv(uniform('petal'), petal.flat());
   gl.uniform2fv(uniform('star'), star.flat());
-  const [size, center, scale, pointer, opened, reach, colors] =
-    ['size', 'center', 'scale', 'pointer', 'opened', 'reach', 'colors'].map(uniform);
+  const [size, center, scale, pointer, bend, opened, reach, colors] =
+    ['size', 'center', 'scale', 'pointer', 'bend', 'opened', 'reach', 'colors'].map(uniform);
 
   let ratio = 1;
   let unit = 1;
@@ -132,6 +135,7 @@ function start(gl: WebGL2RenderingContext) {
     gl.uniform2f(center, canvas.width * (isWide ? 0.735 : 0.5), canvas.height * 0.5);
     gl.uniform1f(scale, unit * ratio);
     gl.uniform1f(reach, radius);
+    gl.uniform1f(bend, Math.max(BEND, MIN_BEND_PX / unit));
   }
 
   function updateColors() {

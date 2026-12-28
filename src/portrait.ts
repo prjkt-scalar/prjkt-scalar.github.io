@@ -9,6 +9,7 @@ const MIN_RADIUS = 0.27;
 const MAX_RADIUS = 0.47;
 const FULL_RADIUS = 0.75;
 const TOUCH_SIZE = 7;
+const MIN_TOUCH_PX = 40;
 const EDGE = 0.16;
 const CENTER = 0.76;
 const HOLD_MS = 500;
@@ -50,6 +51,7 @@ async function show(element: HTMLElement) {
     if (time > 2 * DISSOLVE_MS) start = 0;
 
     const isBlack = document.documentElement.hasAttribute('data-black');
+    const touchSize = Math.max(TOUCH_SIZE * pitch, MIN_TOUCH_PX);
     const field = new Path2D();
     const picture = new Path2D();
     light.forEach((value, i) => {
@@ -57,7 +59,7 @@ async function show(element: HTMLElement) {
       const row = Math.floor(i / DOTS);
       const x = (column + 0.5) * pitch;
       const y = (row + 0.5) * pitch;
-      const reach = Math.hypot(x - touch.x, y - touch.y) / (TOUCH_SIZE * pitch);
+      const reach = Math.hypot(x - touch.x, y - touch.y) / touchSize;
       const touched = touch.level * Math.exp((-reach * reach) / 2);
 
       const middle = (DOTS - 1) / 2;

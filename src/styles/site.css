@@ -261,6 +261,7 @@ nav [aria-current] {
 
 .hero {
   align-items: center;
+  touch-action: pan-y;
   display: grid;
   min-height: max(560px, calc(100svh - 88px));
   padding: 32px var(--gutter) 72px;
@@ -789,6 +790,7 @@ search {
   height: 100%;
   inset: 0;
   position: absolute;
+  touch-action: pan-y;
   width: 100%;
 }
 
@@ -915,7 +917,7 @@ footer svg {
   }
 
   #field {
-    height: 420px;
+    height: min(100vw, 520px);
     margin: 24px calc(-1 * var(--gutter)) 24px;
     position: static;
     width: calc(100% + 2 * var(--gutter));
@@ -1004,6 +1006,39 @@ footer svg {
   nav [aria-current] {
     background: var(--ink);
     color: var(--ground);
+  }
+
+  .hero .button {
+    flex: auto;
+    padding-inline: 0.9em;
+    text-align: center;
+  }
+
+  .people {
+    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .people li {
+    align-content: center;
+    column-gap: 20px;
+    display: grid;
+    grid-template-columns: clamp(104px, 34vw, 148px) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+
+  .people li > * {
+    grid-column: 2;
+  }
+
+  .people .portrait {
+    grid-area: 1 / 1 / -1;
+  }
+
+  .people h2 {
+    align-self: end;
+    font-size: 1.5rem;
+    margin: 0;
   }
 
   footer .links:last-child {
