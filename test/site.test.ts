@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toBuild } from '../src/devices.ts';
 import { toGrid } from '../src/dots.ts';
+import { LETTERS } from '../src/letters.ts';
 import { matches, toPatterns } from '../src/search.ts';
 
 const render = (lines: string[]) => {
@@ -21,6 +22,14 @@ test('draws the time on one line', () => {
     '..#.......#..',
     '.###......#..',
   ]);
+});
+
+test('has a dot glyph for every character of a codename', () => {
+  for (const character of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_') {
+    const { columns, rows, lit } = toGrid([character], LETTERS);
+    assert.deepEqual([columns, rows], [5, 7], character);
+    assert.ok(lit.length > 4, character);
+  }
 });
 
 test('centers a short hour above the minutes', () => {

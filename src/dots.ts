@@ -1,9 +1,6 @@
-// The digits of DotClockView in android_frameworks_base.
-
 const GLYPH_ROWS = 7;
 const LINE_GAP = 2;
 
-// One bitmask per row
 const COLON = { columns: 1, rows: [0x0, 0x0, 0x1, 0x0, 0x1, 0x0, 0x0] };
 const DIGITS = [
   [0x0e, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e],
@@ -18,9 +15,8 @@ const DIGITS = [
   [0x0e, 0x11, 0x11, 0x0f, 0x01, 0x01, 0x0e],
 ].map((rows) => ({ columns: 5, rows }));
 
-/** Returns the lit dots of a time such as "9:41", or of ["9", "41"] on two lines. */
-export function toGrid(lines: string[]) {
-  const glyphs = lines.map((line) => [...line].map((c) => (c === ':' ? COLON : DIGITS[+c])));
+export function toGrid(lines: string[], letters: Record<string, typeof COLON> = {}) {
+  const glyphs = lines.map((line) => [...line].map((c) => (c === ':' ? COLON : (letters[c] ?? DIGITS[+c]))));
   const widths = glyphs.map((line) => line.reduce((sum, g) => sum + g.columns, line.length - 1));
   const columns = Math.max(...widths);
   const rows = lines.length * (GLYPH_ROWS + LINE_GAP) - LINE_GAP;

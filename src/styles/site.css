@@ -4,7 +4,6 @@
   --ink: #1f2a30;
   --ink-soft: #505d64;
 
-  /* Lawrence, unless an accent color is chosen. */
   --a1: var(--accent, #348588);
   --a2: var(--accent, #e5bd65);
   --a3: var(--accent, #f29174);
@@ -118,8 +117,6 @@ input {
   width: 1px;
 }
 
-/* Controls */
-
 .button {
   background: var(--ink);
   border: 0;
@@ -170,8 +167,6 @@ input {
   border-radius: 20px;
   color: var(--ground);
 }
-
-/* Header */
 
 header {
   align-items: center;
@@ -257,8 +252,6 @@ nav [aria-current] {
   mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.7px)) 0 0 / 24px 24px;
 }
 
-/* Home */
-
 .hero {
   align-items: center;
   touch-action: pan-y;
@@ -294,7 +287,6 @@ nav [aria-current] {
   width: 100%;
 }
 
-/* Shown without WebGL. */
 .plain-logo {
   color: var(--a1);
   left: 73.5%;
@@ -366,8 +358,6 @@ nav [aria-current] {
   flex-wrap: wrap;
   gap: 4px 20px;
 }
-
-/* Features */
 
 .layers {
   display: grid;
@@ -545,8 +535,6 @@ nav [aria-current] {
   color: var(--ink);
 }
 
-/* Devices */
-
 .finder {
   display: grid;
   gap: 0 clamp(24px, 4vw, 64px);
@@ -595,20 +583,38 @@ search {
 }
 
 #devices li {
+  --ground: #0a0e10;
+  --ink: #f4f6f6;
+  --ink-soft: #a9b3b7;
   align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  justify-content: space-between;
-  padding: 22px 0;
+  background: var(--ground);
+  border-radius: 26px;
+  color: var(--ink);
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr auto;
+  margin: 8px 0 12px;
+  overflow: hidden;
+  padding: 0 28px 28px;
 }
 
-#devices li > div {
-  flex: 1 1 260px;
+:root[data-black] #devices li {
+  --ground: #1a1e20;
 }
 
 #devices li[hidden] {
   display: none;
+}
+
+#devices li > svg {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0 -28px;
+  width: calc(100% + 56px);
+}
+
+#devices h2 {
+  margin-bottom: 4px;
 }
 
 #devices p,
@@ -616,13 +622,9 @@ search {
   color: var(--ink-soft);
 }
 
-#devices a:not(.button),
+#devices p a,
 .missing a {
   color: var(--ink);
-}
-
-#devices h2 {
-  margin-bottom: 4px;
 }
 
 #status:not(:empty) {
@@ -634,17 +636,35 @@ search {
   padding-top: 24px;
 }
 
-.patch,
-.person {
+.patch {
   white-space: nowrap;
 }
 
+.person {
+  align-items: center;
+  color: var(--ink-soft);
+  display: flex;
+  gap: 14px;
+  text-decoration: none;
+}
+
 .person img {
-  border-radius: 9px;
-  height: 28px;
-  margin-inline-end: 6px;
-  vertical-align: -8px;
-  width: 28px;
+  border-radius: 16px;
+  height: 56px;
+  width: 56px;
+}
+
+.person strong {
+  color: var(--ink);
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.person:hover strong {
+  text-decoration: underline;
 }
 
 .rings {
@@ -674,9 +694,10 @@ search {
 }
 
 .display {
+  background: #000;
   border: 11px solid #0a0e10;
   border-radius: 15.9% / 7.3%;
-  color: #1f2a30;
+  color: #fff;
   height: 100%;
   overflow: hidden;
   position: relative;
@@ -685,9 +706,11 @@ search {
 }
 
 .display img {
-  height: 100%;
-  inset: 0;
+  bottom: 0;
+  height: 50%;
+  left: 0;
   object-fit: cover;
+  object-position: left;
   position: absolute;
   width: 100%;
 }
@@ -709,22 +732,24 @@ search {
   display: block;
   font-weight: 500;
   height: 1.5em;
-  margin-top: 21%;
+  margin-top: 18%;
   position: relative;
 }
 
 .display .dots {
   display: block;
-  margin: 7% auto 0;
+  margin: 6% auto 0;
   position: relative;
   width: 62%;
 }
 
 #model {
-  font-weight: 500;
-  margin: 9% auto 0;
+  margin: 0 auto;
   max-width: 80%;
+  overflow: hidden;
   position: relative;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dots circle {
@@ -738,8 +763,6 @@ search {
   opacity: 1;
   r: 0.4px;
 }
-
-/* Maintainers */
 
 .people {
   display: grid;
@@ -812,8 +835,6 @@ search {
   line-height: 1;
 }
 
-/* Build */
-
 .steps {
   display: grid;
   gap: clamp(48px, 6vw, 88px);
@@ -860,8 +881,6 @@ pre code {
   width: 100%;
 }
 
-/* Credits */
-
 .credits {
   columns: 3 260px;
   font-size: clamp(1.5rem, 2.6vw, 2.125rem);
@@ -870,8 +889,6 @@ pre code {
   list-style: none;
   padding: 0;
 }
-
-/* Footer */
 
 footer {
   margin-top: var(--section);
@@ -935,8 +952,22 @@ footer svg {
     scroll-margin-top: 36svh;
   }
 
+  .finder {
+    position: relative;
+  }
+
   .finder > :first-child {
-    padding-right: var(--gutter);
+    padding: 0 var(--gutter);
+  }
+
+  .finder h1 {
+    align-content: end;
+    height: 188px;
+    padding-bottom: 12px;
+  }
+
+  .finder search {
+    margin-top: 0;
   }
 
   .layers {
@@ -963,15 +994,41 @@ footer svg {
   }
 
   .rings {
-    height: 460px;
-    margin-top: 64px;
+    height: 188px;
+    inset: 0 0 auto max(50%, 190px);
     min-height: 0;
-    position: relative;
-    top: 0;
+    position: absolute;
   }
 
   .phone {
-    top: 56px;
+    top: 36px;
+    width: min(132px, 75%);
+  }
+
+  .display {
+    border-width: 5px;
+  }
+
+  .display::before {
+    height: 8px;
+    top: 6px;
+    width: 8px;
+  }
+
+  .display img {
+    bottom: auto;
+    height: 65%;
+    top: 34%;
+  }
+
+  .display time,
+  #model {
+    display: none;
+  }
+
+  .display .dots {
+    margin-top: 20%;
+    width: 54%;
   }
 }
 
@@ -1006,6 +1063,20 @@ footer svg {
   nav [aria-current] {
     background: var(--ink);
     color: var(--ground);
+  }
+
+  #devices li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 20px 20px;
+  }
+
+  #devices li > svg {
+    margin: 0 -20px;
+    width: calc(100% + 40px);
+  }
+
+  #devices .button {
+    text-align: center;
   }
 
   .hero .button {

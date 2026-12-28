@@ -1,13 +1,28 @@
 ---
-import { Image } from 'astro:assets';
-import wallpaper from '../assets/scalar_light.jpg';
+import { getImage, Image } from 'astro:assets';
+import wallpaper from '../assets/wallpaper.jpg';
 import Gradient from '../components/Gradient.astro';
 import { getDevices } from '../devices';
+import { toGrid } from '../dots';
 import Base from '../layouts/Base.astro';
+import { LETTERS } from '../letters';
 import { getRings } from '../rings';
 
-const devices = (await getDevices()).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const devices = (await getDevices())
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  .map((device) => ({ ...device, display: getDisplay(device.codename) }));
 const org = 'https://github.com/prjkt-scalar';
+const halftone = await getImage({ src: wallpaper, width: 78 });
+
+function getDisplay(codename: string) {
+  const { columns, lit } = toGrid([codename.toUpperCase().replace(/[^A-Z0-9]/g, '_')], LETTERS);
+  const width = Math.max(39, columns + 4);
+  return {
+    width,
+    rows: Array.from({ length: 11 }, (_, row) => `M.5 ${row + 0.5}h${width}`).join(''),
+    lit: lit.map(([column, row]) => `M${column + 2.5} ${row + 2.5}h0`).join(''),
+  };
+}
 ---
 
 <Base title="Devices" description="Phones that run Project Scalar, with their downloads and maintainers." rings={false}>
@@ -29,25 +44,45 @@ const org = 'https://github.com/prjkt-scalar';
       <ul id="devices">
         {devices.map((device) => (
           <li>
+            <svg viewBox={`0 0 ${device.display.width} 11`} fill="none" stroke-linecap="round" aria-hidden="true">
+              <pattern
+                id={`photo-${device.codename}`}
+                width={device.display.width}
+                height="11"
+                patternUnits="userSpaceOnUse"
+              >
+                <image
+                  href={halftone.src}
+                  y={-0.08 * device.display.width}
+                  width={device.display.width}
+                  height={device.display.width}
+                />
+              </pattern>
+              <path d={device.display.rows} stroke={`url(#photo-${device.codename})`} stroke-width="0.26" stroke-dasharray="0 1" />
+              <path d={device.display.lit} stroke="currentColor" stroke-width="0.84" />
+            </svg>
             <div>
               <h2 data-match>{device.name}</h2>
-              <p>
-                <span data-match>{device.codename}</span>, maintained by{' '}
-                <a class="person" href={`/maintainers/#${device.user}`}>
-                  <Image src={device.avatar} width={56} height={56} alt="" />
-                  <span data-match>{device.maintainer}</span>
-                </a>
-              </p>
-              {device.build && (
-                <p>
-                  {device.build.date}, security patch{' '}
-                  <span class="patch">{device.build.patch}</span>.{' '}
-                  <a href={`${org}/official_devices/blob/17/changelogs/${device.codename}.md`}>Changelog</a>
-                </p>
-              )}
+              <p data-match>{device.codename}</p>
             </div>
+            <a class="person" href={`/maintainers/#${device.user}`}>
+              <Image src={device.avatar} width={112} height={112} alt="" />
+              <span>
+                <strong data-match>{device.maintainer}</strong>
+                Maintainer
+              </span>
+            </a>
             {device.build
-              ? <a class="button" href={device.build.url}>Download {device.build.size}</a>
+              ? (
+                <Fragment>
+                  <p>
+                    {device.build.date}, security patch{' '}
+                    <span class="patch">{device.build.patch}</span>.{' '}
+                    <a href={`${org}/official_devices/blob/17/changelogs/${device.codename}.md`}>Changelog</a>
+                  </p>
+                  <a class="button" href={device.build.url}>Download {device.build.size}</a>
+                </Fragment>
+              )
               : <p>No build yet</p>}
           </li>
         ))}
@@ -64,7 +99,7 @@ const org = 'https://github.com/prjkt-scalar';
       <div class="phone">
         <svg class="contours" viewBox="0 0 340 740" fill="none">
           <Gradient gradientUnits="userSpaceOnUse" x1="-420" x2="640" y1="0" y2="0" />
-          {getRings(44, 30, 14).map(({ inner, outer }) => (
+          {getRings(28, 30, 14).map(({ inner, outer }) => (
             <Fragment>
               <rect width="340" height="740" rx="54" stroke="url(#lawrence)" stroke-width={outer.toFixed(1)} />
               <rect width="340" height="740" rx="54" class="cut" stroke-width={inner} />
@@ -72,10 +107,17 @@ const org = 'https://github.com/prjkt-scalar';
           ))}
         </svg>
         <div class="display">
-          <Image src={wallpaper} width={760} alt="" loading="eager" />
+          <Image
+            src={wallpaper}
+            widths={[480, 760]}
+            sizes="(max-width: 900px) 160px, 435px"
+            quality={60}
+            alt=""
+            loading="eager"
+          />
           <time></time>
-          <svg class="dots" viewBox="0 0 11 16"></svg>
           <p id="model">{devices[0]?.name}</p>
+          <svg class="dots" viewBox="0 0 11 16"></svg>
         </div>
       </div>
     </div>
@@ -125,7 +167,6 @@ const org = 'https://github.com/prjkt-scalar';
         list.scrollIntoView();
       }
     });
-    // Enter closes the keyboard.
     query.addEventListener('change', () => query.blur());
     addEventListener('pageshow', search);
 
