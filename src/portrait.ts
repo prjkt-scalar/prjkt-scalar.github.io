@@ -1,5 +1,3 @@
-// Breaks the edge of a picture into dots, like the Dots music cover in SystemUI.
-
 import { clamp, createLoop, createTouch, isMotionReduced, smooth } from './motion';
 
 // Sizes are in dots, except for EDGE and CENTER, which are parts of the picture's radius.
@@ -15,7 +13,6 @@ const CENTER = 0.76;
 const HOLD_MS = 500;
 const DISSOLVE_MS = 700;
 
-/** Returns how light the picture is at each dot, from 0 to 1. */
 function getLight(image: HTMLImageElement) {
   const context = new OffscreenCanvas(DOTS, DOTS).getContext('2d')!;
   context.fillStyle = '#fff';
@@ -34,15 +31,25 @@ async function show(element: HTMLElement) {
   const context = canvas.getContext('2d')!;
   await image.decode();
 
-  const light = getLight(image);
+  const middle = (DOTS - 1) / 2;
+  const dots = getLight(image).map((value, i) => {
+    const column = i % DOTS;
+    const row = Math.floor(i / DOTS);
+    const distance = Math.hypot(column - middle, row - middle) / (DOTS / 2);
+    const inside = smooth(clamp((1 - distance) / EDGE));
+    const center = smooth(clamp((CENTER - distance) / 0.3));
+    return { value, column, row, distance, inside, center };
+  });
   const wake = createLoop(draw);
   const touch = createTouch(canvas, canvas, wake);
+  let ratio = 1;
   let pitch = 0;
   let start = isMotionReduced() ? 0 : performance.now();
 
   function layout() {
     pitch = element.clientWidth / DOTS;
-    canvas.width = canvas.height = Math.round(element.clientWidth * devicePixelRatio);
+    ratio = Math.min(2, devicePixelRatio);
+    canvas.width = canvas.height = Math.round(element.clientWidth * ratio);
   }
 
   function draw(now: number, elapsed: number) {
@@ -54,32 +61,24 @@ async function show(element: HTMLElement) {
     const touchSize = Math.max(TOUCH_SIZE * pitch, MIN_TOUCH_PX);
     const field = new Path2D();
     const picture = new Path2D();
-    light.forEach((value, i) => {
-      const column = i % DOTS;
-      const row = Math.floor(i / DOTS);
+    for (const { value, column, row, distance, inside, center } of dots) {
       const x = (column + 0.5) * pitch;
       const y = (row + 0.5) * pitch;
-      const reach = Math.hypot(x - touch.x, y - touch.y) / touchSize;
-      const touched = touch.level * Math.exp((-reach * reach) / 2);
-
-      const middle = (DOTS - 1) / 2;
-      const distance = Math.hypot(column - middle, row - middle) / (DOTS / 2);
-      const inside = smooth(clamp((1 - distance) / EDGE));
+      const reach = ((x - touch.x) ** 2 + (y - touch.y) ** 2) / touchSize ** 2;
+      const touched = touch.level * Math.exp(-reach / 2);
       if (!inside) {
         addDot(field, x, y, OFF_RADIUS + 0.2 * touched);
-        return;
+        continue;
       }
       const tone = isBlack ? value : 1 - value;
       const dot = MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * tone;
       const rest = OFF_RADIUS + (dot - OFF_RADIUS) * inside;
-      // Starts whole, then breaks up from the edge inward.
       const whole = 1 - smooth(clamp((time - DISSOLVE_MS * (1 - distance)) / DISSOLVE_MS));
-      const center = smooth(clamp((CENTER - distance) / 0.3));
       const open = Math.max(whole, center, clamp(1.6 * touched)) * inside;
       addDot(picture, x, y, rest + (FULL_RADIUS - rest) * open);
-    });
+    }
 
-    context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, DOTS * pitch, DOTS * pitch);
     context.fillStyle = getComputedStyle(element).color;
     context.globalAlpha = 0.3;
