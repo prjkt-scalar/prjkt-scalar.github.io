@@ -1,0 +1,138 @@
+---
+import { Image } from 'astro:assets';
+import wallpaper from '../assets/scalar_light.jpg';
+import Gradient from '../components/Gradient.astro';
+import { getDevices } from '../devices';
+import Base from '../layouts/Base.astro';
+import { getRings } from '../rings';
+
+const devices = (await getDevices()).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const org = 'https://github.com/prjkt-scalar';
+---
+
+<Base title="Devices" description="Phones that run Project Scalar, with their downloads and maintainers." rings={false}>
+  <div class="finder">
+    <div>
+      <h1>Devices</h1>
+      <search>
+        <label class="hidden" for="query">Search devices</label>
+        <input
+          type="search"
+          id="query"
+          placeholder="Phone or codename"
+          enterkeyhint="search"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </search>
+
+      <ul id="devices">
+        {devices.map((device) => (
+          <li>
+            <div>
+              <h2 data-match>{device.name}</h2>
+              <p>
+                <span data-match>{device.codename}</span>, maintained by{' '}
+                <a class="person" href={`/maintainers/#${device.user}`}>
+                  <Image src={device.avatar} width={56} height={56} alt="" />
+                  <span data-match>{device.maintainer}</span>
+                </a>
+              </p>
+              {device.build && (
+                <p>
+                  {device.build.date}, security patch{' '}
+                  <span class="patch">{device.build.patch}</span>.{' '}
+                  <a href={`${org}/official_devices/blob/17/changelogs/${device.codename}.md`}>Changelog</a>
+                </p>
+              )}
+            </div>
+            {device.build
+              ? <a class="button" href={device.build.url}>Download {device.build.size}</a>
+              : <p>No build yet</p>}
+          </li>
+        ))}
+      </ul>
+
+      <p role="status" id="status"></p>
+      <p class="missing">
+        Not here? <a href="/build/">Build Scalar for your phone</a>, then{' '}
+        <a href="/maintainers/#join">become its maintainer</a>.
+      </p>
+    </div>
+
+    <div class="rings" aria-hidden="true">
+      <div class="phone">
+        <svg class="contours" viewBox="0 0 340 740" fill="none">
+          <Gradient gradientUnits="userSpaceOnUse" x1="-420" x2="640" y1="0" y2="0" />
+          {getRings(44, 30, 14).map(({ inner, outer }) => (
+            <Fragment>
+              <rect width="340" height="740" rx="54" stroke="url(#lawrence)" stroke-width={outer.toFixed(1)} />
+              <rect width="340" height="740" rx="54" class="cut" stroke-width={inner} />
+            </Fragment>
+          ))}
+        </svg>
+        <div class="display">
+          <Image src={wallpaper} width={760} alt="" loading="eager" />
+          <time></time>
+          <svg class="dots" viewBox="0 0 11 16"></svg>
+          <p id="model">{devices[0]?.name}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../phone-clock';
+    import { matches, toPatterns } from '../search';
+
+    const query = document.querySelector<HTMLInputElement>('#query')!;
+    const list = document.querySelector('#devices')!;
+    const status = document.querySelector('#status')!;
+    const model = document.querySelector('#model')!;
+    const devices = [...list.querySelectorAll('li')].map((element) => {
+      const nodes = [...element.querySelectorAll('[data-match]')].map((e) => e.firstChild as Text);
+      const text = nodes.map((node) => node.data).join('\n');
+      return { element, nodes, text, name: nodes[0].data };
+    });
+
+    function search() {
+      const patterns = toPatterns(query.value);
+      const found = devices.filter(({ text }) => matches(text, patterns));
+      for (const device of devices) device.element.hidden = !found.includes(device);
+      status.textContent = found.length ? '' : `No phone matches “${query.value.trim()}”.`;
+      if (found.length) model.textContent = found[0].name;
+      if ('highlights' in CSS) highlight(found.flatMap(({ nodes }) => nodes), patterns);
+    }
+
+    function highlight(nodes: Text[], patterns: RegExp[]) {
+      const highlight = new Highlight();
+      for (const node of nodes) {
+        for (const match of patterns.flatMap((pattern) => [...node.data.matchAll(pattern)])) {
+          const range = new Range();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          highlight.add(range);
+        }
+      }
+      CSS.highlights.set('match', highlight);
+    }
+
+    query.addEventListener('input', () => {
+      search();
+      // On a phone the keyboard hides half of the page, so the results move up to the field.
+      const isNarrow = matchMedia('(max-width: 900px)').matches;
+      if (isNarrow || list.getBoundingClientRect().top < query.getBoundingClientRect().bottom) {
+        list.scrollIntoView();
+      }
+    });
+    // Enter closes the keyboard.
+    query.addEventListener('change', () => query.blur());
+    addEventListener('pageshow', search);
+
+    for (const { element, name } of devices) {
+      for (const event of ['pointerenter', 'focusin']) {
+        element.addEventListener(event, () => (model.textContent = name));
+      }
+    }
+  </script>
+</Base>

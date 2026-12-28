@@ -1,0 +1,107 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/site.css';
+import { accents } from '../accents';
+import Gradient from '../components/Gradient.astro';
+import { LOGO } from '../logo';
+import { getRings } from '../rings';
+
+interface Props {
+  title?: string;
+  description: string;
+  rings?: boolean;
+}
+const { title, description, rings = true } = Astro.props;
+const fullTitle = title ? `${title} | Project Scalar` : 'Project Scalar';
+
+const pages = [
+  ['/devices/', 'Devices'],
+  ['/maintainers/', 'Maintainers'],
+  ['/features/', 'Features'],
+  ['/build/', 'Build'],
+];
+
+const accentRules = accents
+  .map(([name, color]) => `:root[data-accent=${name}]{--accent:${color}}`)
+  .join('');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL('og.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-host" preload />
+    <style is:inline set:html={accentRules}></style>
+    <script is:inline>
+      // Inline, so the saved theme is there before the first paint.
+      addEventListener('pageshow', applyTheme);
+      applyTheme();
+      function applyTheme() {
+        try {
+          document.documentElement.dataset.accent = localStorage.accent ?? '';
+          document.documentElement.toggleAttribute('data-black', localStorage.black === 'true');
+        } catch {
+          // Storage is blocked.
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="screen">
+      <header>
+        <a class="wordmark" href="/" aria-label="Scalar home">
+          <svg viewBox="-3 -1 692 115" fill="none" stroke="currentColor" stroke-width="13" aria-hidden="true">
+            <path d="M80,6.5H28.25A21.75,21.75 0,0 0,28.25 50H55.75A21.75,21.75 0,0 1,55.75 93.5H4M206,6.5H158.5A26,26 0,0 0,132.5 32.5V67.5A26,26 0,0 0,158.5 93.5H206M240,112L290,13L340,112M376.5,0V93.5H442M464,112L514,13L564,112M600.5,100V6.5H648.5A25,25 0,0 1,648.5 56.5H600.5M634,56.5L683,108" />
+          </svg>
+        </a>
+        <nav>
+          {pages.map(([href, label]) => (
+            <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <button class="theme" type="button" aria-label="Black theme" title="Black or white">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+          </svg>
+        </button>
+      </header>
+
+      <main><slot /></main>
+
+      <footer>
+        <p class="links">
+          <a href="/credits/">Credits</a>
+          <a href="https://github.com/prjkt-scalar">GitHub</a>
+          <a href="https://github.com/prjkt-scalar/ota/releases">Releases</a>
+        </p>
+        {rings && <svg viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <Gradient gradientUnits="userSpaceOnUse" x1="-2500" x2="420" y1="0" y2="0" />
+          <defs><path id="logo" d={LOGO} /></defs>
+          <g transform="translate(1290 80) scale(0.5)" fill="none" stroke-linejoin="round">
+            {getRings(62, 44, 24).map(({ inner, outer }) => (
+              <Fragment>
+                <use href="#logo" stroke="url(#lawrence)" stroke-width={outer.toFixed(1)} />
+                <use href="#logo" class="cut" stroke-width={inner} />
+              </Fragment>
+            ))}
+            <use href="#logo" fill="url(#lawrence)" />
+          </g>
+        </svg>}
+      </footer>
+    </div>
+    <script>
+      import '../theme';
+    </script>
+  </body>
+</html>

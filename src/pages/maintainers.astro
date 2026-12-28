@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import { getDevices } from '../devices';
+import Base from '../layouts/Base.astro';
+
+const maintainers = [...Map.groupBy(await getDevices(), (device) => device.user)].sort(
+  ([, [a]], [, [b]]) => a.maintainer.localeCompare(b.maintainer, 'en'),
+);
+---
+
+<Base title="Maintainers" description="The people who build Project Scalar for each phone.">
+  <div class="intro">
+    <h1>Maintainers</h1>
+    <p>
+      They build Scalar for each phone, test it and release the updates. You can{' '}
+      <a href="#join">join them</a>.
+    </p>
+  </div>
+
+  <ul class="people content">
+    {maintainers.map(([user, devices]) => (
+      <li id={user}>
+        <div class="portrait">
+          <Image src={devices[0].avatar} width={460} height={460} alt="" loading="eager" />
+          <canvas></canvas>
+        </div>
+        <h2>{devices[0].maintainer}</h2>
+        <p>{devices.map((device) => device.name).join(', ')}</p>
+        <p class="links">
+          <a href={devices[0].github}>GitHub</a>
+          {devices[0].telegram && <a href={devices[0].telegram}>Telegram</a>}
+        </p>
+      </li>
+    ))}
+  </ul>
+
+  <section class="join" id="join">
+    <h2>Have another phone?</h2>
+    <p>
+      You can maintain it. Calls, data, Wi-Fi, audio and camera must work with SELinux enforcing, and
+      the kernel source must be public.{' '}
+      <a href="https://github.com/prjkt-scalar/official_devices#adding-a-device">See how to add a device</a>
+    </p>
+  </section>
+
+  <script>
+    import '../portrait';
+  </script>
+</Base>

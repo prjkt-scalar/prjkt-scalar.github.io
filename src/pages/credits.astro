@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+
+const credits = [
+  ['AxionAOSP', 'https://github.com/AxionAOSP'],
+  ['CalyxOS', 'https://calyxos.org/'],
+  ['crDroid', 'https://github.com/crdroidandroid'],
+  ['Evolution X', 'https://github.com/Evolution-X'],
+  ['GrapheneOS', 'https://github.com/GrapheneOS'],
+  ['Halcyon Project', 'https://github.com/halcyonproject'],
+  ['Lunaris AOSP', 'https://github.com/Lunaris-AOSP'],
+  ['Paranoid Android', 'https://github.com/AOSPA'],
+  ['PixelOS', 'https://github.com/PixelOS-AOSP'],
+  ['Project 404', 'https://github.com/P-404'],
+  ['ProtonAOSP', 'https://github.com/ProtonAOSP'],
+  ['YAAP', 'https://github.com/yaap'],
+  ['ZeroOne', 'https://github.com/ZeroOne-OS'],
+];
+---
+
+<Base title="Credits" description="The projects that Project Scalar is built on.">
+  <div class="intro">
+    <h1>Credits</h1>
+    <p>
+      Scalar is built on <a href="https://github.com/LineageOS">LineageOS</a> and{' '}
+      <a href="https://source.android.com/">AOSP</a>, with changes picked from these projects. The
+      commits keep their original authors.
+    </p>
+  </div>
+
+  <ul class="credits content">
+    {credits.map(([name, url]) => <li><a href={url}>{name}</a></li>)}
+  </ul>
+</Base>

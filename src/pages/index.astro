@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { LOGO } from '../logo';
+
+const focus = [
+  ['Speed', 'The runtime and the C library are compiled for speed, and every processor core gets its own memory pool.'],
+  ['Security', 'Memory and kernel protections from GrapheneOS. Updates made for another phone are refused.'],
+  ['Privacy', 'No Google apps, no Google DNS and no statistics.'],
+  ['Stability', 'Memory leaks and crashes fixed across the system, on top of LineageOS.'],
+];
+---
+
+<Base description="A custom ROM based on LineageOS, built on Android 17 without Google apps." rings={false}>
+  <div class="hero">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <svg class="plain-logo" viewBox="0 0 280 280" aria-hidden="true"><path d={LOGO} fill="currentColor" /></svg>
+    <div>
+      <h1>Android&nbsp;17, without Google apps</h1>
+      <p>
+        Scalar is a custom ROM based on LineageOS. We work on what’s under the screen, so your phone
+        stays fast, private and dependable.
+      </p>
+      <p class="actions">
+        <a class="button" href="/devices/">Find your device</a>
+        <a class="button quiet" href="/features/">See what we change</a>
+      </p>
+    </div>
+  </div>
+
+  <ul class="focus">
+    {focus.map(([name, summary]) => (
+      <li>
+        <h2><a href={`/features/#${name.toLowerCase()}`}>{name}</a></h2>
+        <p>{summary}</p>
+      </li>
+    ))}
+  </ul>
+
+  <script>
+    import '../field';
+  </script>
+</Base>

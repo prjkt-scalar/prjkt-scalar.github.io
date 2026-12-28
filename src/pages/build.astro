@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+
+const manifest = 'https://github.com/prjkt-scalar/manifest';
+---
+
+<Base title="Build" description="How to build Project Scalar from source for your own phone.">
+  <div class="intro">
+    <h1>Build it yourself</h1>
+    <p>
+      If you are new to building Android, read about the{' '}
+      <a href="https://source.android.com/setup/develop">source control tools</a> first. The full
+      guide is in the <a href={manifest}>manifest</a>.
+    </p>
+  </div>
+
+  <ol class="steps content">
+    <li>
+      <div>
+        <h2>1. Get the source</h2>
+        <p>Run this in an empty folder.</p>
+      </div>
+      <div class="commands">
+        <pre tabindex="0"><code>{`repo init -u ${manifest} -b 17 --git-lfs\nrepo sync`}</code></pre>
+        <button class="button" type="button">Copy</button>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>2. Bring up your device</h2>
+        <p>
+          Put your device, vendor and kernel trees in place. Rename the product makefile to{' '}
+          <code>scalar_&lt;codename&gt;.mk</code>, then set the new name in it and in{' '}
+          <code>AndroidProducts.mk</code>.
+        </p>
+      </div>
+      <div class="commands">
+        <pre tabindex="0"><code>{`# scalar_<codename>.mk
+PRODUCT_NAME := scalar_<codename>
+
+# AndroidProducts.mk
+PRODUCT_MAKEFILES := \\
+    $(LOCAL_DIR)/scalar_<codename>.mk`}</code></pre>
+        <button class="button" type="button">Copy</button>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>3. Set your signing keys</h2>
+        <p>
+          Builds are signed with public test keys by default, so anyone could sign an update for
+          them. <a href="https://wiki.lineageos.org/signing_builds">Make your own keys</a> in{' '}
+          <code>vendor/scalar-priv/keys</code>, keep them private, and set them in{' '}
+          <code>keys.mk</code> there.
+        </p>
+        <p>Keep the same keys for every build, or users cannot update without a clean install.</p>
+      </div>
+      <div class="commands">
+        <pre tabindex="0"><code>PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/scalar-priv/keys/releasekey</code></pre>
+        <button class="button" type="button">Copy</button>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>4. Build</h2>
+        <p>
+          The zip ends up in <code>out/target/product/&lt;codename&gt;</code>. Unofficial builds have
+          no Updater.
+        </p>
+      </div>
+      <div class="commands">
+        <pre tabindex="0"><code>{`source build/envsetup.sh\nbrunch <codename>`}</code></pre>
+        <button class="button" type="button">Copy</button>
+      </div>
+    </li>
+  </ol>
+
+  <script>
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.commands button')) {
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.previousElementSibling!.textContent!);
+        button.textContent = 'Copied';
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+      });
+    }
+  </script>
+</Base>

@@ -1,0 +1,200 @@
+---
+import { accents } from '../accents';
+import Gradient from '../components/Gradient.astro';
+import Base from '../layouts/Base.astro';
+
+const layers = [
+  ['screen', 'Screen'],
+  ['apps', 'Apps'],
+  ['framework', 'Framework'],
+  ['graphics', 'Graphics'],
+  ['runtime', 'Runtime'],
+  ['libc', 'C library'],
+  ['kernel', 'Kernel settings'],
+];
+const LAYER_GAP = 62;
+
+// Every item must stand for commits in our forks.
+const groups = [
+  {
+    name: 'Speed',
+    layers: 'framework graphics runtime libc kernel',
+    items: [
+      ['Compiled for speed', 'The Android runtime and the C library are built with O3, the compiler’s setting for fast code.'],
+      ['Memory that scales', 'Every processor core gets its own memory pool, so threads wait less for each other.'],
+      ['Smoother motion', 'The screen keeps its high refresh rate until a scroll has settled, and blur is no longer rebuilt every frame.'],
+      ['Shorter boot', 'Android scans your apps on more processor cores at once.'],
+      ['Room for fast networks', 'Network buffers are large enough for more than 1 Gbps.'],
+    ],
+  },
+  {
+    name: 'Security',
+    layers: 'apps framework libc kernel',
+    items: [
+      ['Harder to attack', 'Guard pages and random stack positions from GrapheneOS make memory bugs harder to exploit.'],
+      ['Stricter kernel settings', 'Protection against link races and file spoofing is on, and mounts have tighter permissions.'],
+      ['No lasting network debugging', 'ADB over the network can’t stay on after a reboot.'],
+      ['Careful updates', 'The Updater refuses packages for another phone, and official builds are never signed with public test keys.'],
+      ['Locked power menu', 'You can hide it on the lock screen, so nobody can power off the phone without unlocking it.'],
+    ],
+  },
+  {
+    name: 'Privacy',
+    layers: 'apps framework libc',
+    items: [
+      ['No Google apps', 'Scalar is built without them.'],
+      ['No Google DNS', 'Connection checks, tethering and the fallback DNS use Cloudflare instead.'],
+      ['No statistics', 'Reporting to LineageOS is turned off.'],
+      ['Access map', 'See which apps used your camera, microphone or location in the last 7 days.'],
+      ['Clipboard that forgets', 'Copied text can clear itself after a while.'],
+    ],
+  },
+  {
+    name: 'Stability',
+    layers: 'apps framework graphics',
+    items: [
+      ['Memory leaks', 'Fixed in graphics, app transitions and Settings.'],
+      ['Crashes', 'Fixed in the launcher, Settings, media and system services.'],
+      ['Camera', 'Fixed a deadlock when the camera service cleans up, and closing the camera takes less time.'],
+      ['Noise', 'The system, display and Wi-Fi write fewer repeated messages to the log.'],
+    ],
+  },
+];
+
+const screenOff = [
+  ['fade', 'Fade'],
+  ['crt', 'Old TV'],
+  ['iris', 'Iris'],
+  ['gray', 'Fade to gray'],
+  ['shutter', 'Shutter'],
+];
+const settings = [
+  ['Pure black', 'Black background in dark theme'],
+  ['Quick settings', 'Large clock, labeled tiles and flat sliders'],
+  ['Icons', 'Icon packs, icon shapes and themed icons'],
+  ['Per-app volume', 'A slider for each playing app in the volume panel'],
+  ['Face unlock and freeform sidebar', 'Both are included'],
+];
+---
+
+<Base title="Features" description="What Project Scalar changes in Android: speed, security, privacy and stability." rings={false}>
+  <div class="intro">
+    <h1>Most of it is under the screen</h1>
+    <p>
+      Scalar is LineageOS with work on speed, security, privacy and stability, from the kernel
+      settings up to the apps. Every change is a commit you can read on{' '}
+      <a href="https://github.com/prjkt-scalar">GitHub</a>.
+    </p>
+  </div>
+
+  <div class="layers">
+    <div class="stack" aria-hidden="true">
+      <svg viewBox="-385 -12 690 690">
+        <defs>
+          <rect id="plate" width="170" height="330" rx="26" />
+          <pattern id="dots-small" width="17" height="17" patternUnits="userSpaceOnUse">
+            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
+          </pattern>
+          <pattern id="dots-big" width="17" height="17" patternUnits="userSpaceOnUse">
+            <circle cx="8.5" cy="8.5" r="6.8" fill="#fff" />
+          </pattern>
+          <mask id="dots"><use href="#plate" fill="url(#dots-big)" /></mask>
+          <Gradient x1="0" x2="0" y1="1" y2="0" />
+        </defs>
+        {layers.map(([id, label], i) => ({ id, label, y: i * LAYER_GAP })).reverse().map(({ id, label, y }) => (
+          <g data-layer={id} class:list={['layer', groups[0].layers.split(' ').includes(id) && 'lit']} transform={`translate(0 ${y})`}>
+            <text x="176" y="91">{label}</text>
+            <g class="plate">
+              <use href="#plate" class="edge" transform="translate(0 9) matrix(.866 .5 -.866 .5 0 0)" />
+              <g transform="matrix(.866 .5 -.866 .5 0 0)">
+                <use href="#plate" class="face" />
+                <use href="#plate" class="small" fill="url(#dots-small)" />
+                <use href="#plate" class="big" fill="url(#lawrence)" mask="url(#dots)" />
+              </g>
+            </g>
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <div>
+      {groups.map((group) => (
+        <section id={group.name.toLowerCase()} data-layers={group.layers}>
+          <h2>{group.name}</h2>
+          <dl>
+            {group.items.map(([name, summary]) => <div><dt>{name}</dt><dd>{summary}</dd></div>)}
+          </dl>
+        </section>
+      ))}
+
+      <section data-layers="screen">
+        <h2>On the screen</h2>
+        <p>
+          You change these in Magnitude, our page in the Settings app. The first two work on this
+          site too.
+        </p>
+        <ul class="list">
+          <li>
+            <strong id="screen-off">Screen-off animation</strong>
+            <div class="choices" role="group" aria-labelledby="screen-off">
+              {screenOff.map(([value, label]) => (
+                <button type="button" data-screen-off={value}>{label}</button>
+              ))}
+            </div>
+          </li>
+          <li>
+            <fieldset class="swatches">
+              <legend>Accent color</legend>
+              <label title="Wallpaper">
+                <input type="radio" name="accent" value="" checked />
+                <span class="hidden">Wallpaper</span>
+              </label>
+              {accents.map(([name, color]) => (
+                <label title={name[0].toUpperCase() + name.slice(1)}>
+                  <input type="radio" name="accent" value={name} style={`--swatch:${color}`} />
+                  <span class="hidden">{name}</span>
+                </label>
+              ))}
+            </fieldset>
+          </li>
+          <li>
+            <strong>Scalar clock</strong>Shows the lock screen time as dots, like the phone on the{' '}
+            <a href="/devices/">devices page</a>
+          </li>
+          {settings.map(([name, summary]) => <li><strong>{name}</strong>{summary}</li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import '../screen-off';
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          const lit = (target as HTMLElement).dataset.layers!.split(' ');
+          for (const layer of document.querySelectorAll<SVGElement>('[data-layer]')) {
+            layer.classList.toggle('lit', lit.includes(layer.dataset.layer!));
+          }
+        }
+      },
+      { rootMargin: '-55% 0px -45% 0px' },
+    );
+    document.querySelectorAll('[data-layers]').forEach((section) => observer.observe(section));
+
+    const { dataset } = document.documentElement;
+    for (const input of document.querySelectorAll<HTMLInputElement>('[name=accent]')) {
+      input.checked = input.value === (dataset.accent ?? '');
+      input.addEventListener('change', () => {
+        dataset.accent = input.value;
+        try {
+          localStorage.accent = input.value;
+        } catch {
+          // Storage is blocked, so the color lasts until the next page.
+        }
+      });
+    }
+  </script>
+</Base>

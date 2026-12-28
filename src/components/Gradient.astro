@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'linearGradient'>;
+---
+
+<linearGradient id="lawrence" {...Astro.props}>
+  <stop style="stop-color: var(--a1)" />
+  <stop style="stop-color: var(--a2)" offset="0.54" />
+  <stop style="stop-color: var(--a3)" offset="1" />
+</linearGradient>
