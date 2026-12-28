@@ -12,6 +12,7 @@ function getFrames(name: string): Keyframe[] {
   const below = screen.offsetHeight - middle;
   const view = `inset(${top}px 0 ${below - innerHeight / 2}px)`;
   screen.style.transformOrigin = `50% ${middle}px`;
+  screen.style.setProperty('--below', `${below - innerHeight / 2}px`);
 
   switch (name) {
     case 'crt':
@@ -51,6 +52,7 @@ async function turnOff(name: string) {
   off.cancel();
   await screen.animate([{ opacity: 0 }, { opacity: 1 }], 350).finished;
   root.classList.remove('off');
+  screen.style.removeProperty('--below');
 }
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-screen-off]')) {
