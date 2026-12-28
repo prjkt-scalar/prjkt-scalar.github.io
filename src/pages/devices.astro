@@ -11,7 +11,6 @@ import { getRings } from '../rings';
 const devices = (await getDevices())
   .sort((a, b) => a.name.localeCompare(b.name, 'en'))
   .map((device) => ({ ...device, display: getDisplay(device.codename) }));
-const org = 'https://github.com/prjkt-scalar';
 const halftone = await getImage({ src: wallpaper, width: 78 });
 
 function getDisplay(codename: string) {
@@ -43,7 +42,7 @@ function getDisplay(codename: string) {
 
       <ul id="devices">
         {devices.map((device) => (
-          <li>
+          <li id={device.codename}>
             <svg viewBox={`0 0 ${device.display.width} 11`} fill="none" stroke-linecap="round" aria-hidden="true">
               <pattern
                 id={`photo-${device.codename}`}
@@ -62,7 +61,11 @@ function getDisplay(codename: string) {
               <path d={device.display.lit} stroke="currentColor" stroke-width="0.84" />
             </svg>
             <div>
-              <h2 data-match>{device.name}</h2>
+              <h2>
+                {device.build
+                  ? <a data-match href={`/devices/${device.codename}/`}>{device.name}</a>
+                  : <span data-match>{device.name}</span>}
+              </h2>
               <p data-match>{device.codename}</p>
             </div>
             <a class="person" href={`/maintainers/#${device.user}`}>
@@ -76,9 +79,8 @@ function getDisplay(codename: string) {
               ? (
                 <Fragment>
                   <p>
-                    {device.build.date}, security patch{' '}
-                    <span class="patch">{device.build.patch}</span>.{' '}
-                    <a href={`${org}/official_devices/blob/17/changelogs/${device.codename}.md`}>Changelog</a>
+                    {device.build.version}, {device.build.date}.{' '}
+                    <a href={`/devices/${device.codename}/#changes`}>What changed</a>
                   </p>
                   <a class="button" href={device.build.url}>Download {device.build.size}</a>
                 </Fragment>

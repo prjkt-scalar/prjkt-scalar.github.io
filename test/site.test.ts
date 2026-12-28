@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { toBuild } from '../src/devices.ts';
+import { toBuild, toSections } from '../src/devices.ts';
 import { toGrid } from '../src/dots.ts';
 import { LETTERS } from '../src/letters.ts';
 import { matches, toPatterns } from '../src/search.ts';
@@ -41,10 +41,24 @@ test('centers a short hour above the minutes', () => {
 
 test('reads the newest build, or none', () => {
   assert.equal(toBuild([]), undefined);
-  const file = { size: 1.5 * 1024 ** 3, os_patch_level: '2026-12-05', url: 'https://example.com/a.zip' };
-  assert.deepEqual(toBuild([{ datetime: 1798416000, files: [file] }]), {
-    date: 'December 28, 2026', size: '1.50 GiB', patch: '2026-12-05', url: file.url,
+  const file = {
+    filename: 'a.zip', size: 1.5 * 1024 ** 3, os_patch_level: '2026-12-05', sha256: 'abc', url: 'https://example.com/a.zip',
+  };
+  assert.deepEqual(toBuild([{ datetime: 1798416000, version: 'Lawrence', files: [file] }]), {
+    version: 'Lawrence', date: 'December 28, 2026', size: '1.50 GiB', patch: '2026-12-05',
+    url: file.url, filename: 'a.zip', sha256: 'abc',
   });
+});
+
+test('reads changelogs and notes, without the underlines and repeated dates', () => {
+  assert.deepEqual(toSections('2026-12-28\n----------\n\n28122026\n\n- One\n- Two\n  lines\n\n2026-12-01\n----------\n\n- Old\n'), [
+    { title: '2026-12-28', items: ['One', 'Two lines'] },
+    { title: '2026-12-01', items: ['Old'] },
+  ]);
+  assert.deepEqual(toSections('• Clean flash\n\nCredits\n• @someone for testing\n'), [
+    { title: '', items: ['Clean flash'] },
+    { title: 'Credits', items: ['@someone for testing'] },
+  ]);
 });
 
 test('finds phones by any part, without minding spaces, case or dashes', () => {

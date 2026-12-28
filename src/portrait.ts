@@ -29,6 +29,13 @@ async function show(element: HTMLElement) {
   const image = element.querySelector('img')!;
   const canvas = element.querySelector('canvas')!;
   const context = canvas.getContext('2d')!;
+  await new Promise<void>((resolve) => {
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      resolve();
+    }).observe(element);
+  });
   await image.decode();
 
   const middle = (DOTS - 1) / 2;
@@ -57,7 +64,7 @@ async function show(element: HTMLElement) {
     const time = start ? now - start - HOLD_MS : Infinity;
     if (time > 2 * DISSOLVE_MS) start = 0;
 
-    const isBlack = document.documentElement.hasAttribute('data-black');
+    const isBlack = !!element.closest('[data-black]');
     const touchSize = Math.max(TOUCH_SIZE * pitch, MIN_TOUCH_PX);
     const field = new Path2D();
     const picture = new Path2D();

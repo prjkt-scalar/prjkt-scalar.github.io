@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import wallpaper from '../../assets/wallpaper.jpg';
+import { getDevices, type Device } from '../../devices';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const devices = await getDevices();
+  return devices
+    .filter(({ build }) => build)
+    .map((device) => ({ params: { codename: device.codename }, props: { device, build: device.build! } }));
+}
+
+interface Props {
+  device: Device;
+  build: NonNullable<Device['build']>;
+}
+const { device, build } = Astro.props;
+const files = [{ name: build.filename, size: build.size, url: build.url }, ...device.images];
+const install = device.notes.filter(({ title }) => title !== 'Credits').flatMap(({ items }) => items);
+const thanks = device.notes.find(({ title }) => title === 'Credits')?.items ?? [];
+const [latest] = device.changes;
+const repo = 'https://github.com/prjkt-scalar/official_devices';
+const FADE = [2, 4, 7, 10, 13, 16, 19, 22, 26];
+---
+
+<Base
+  title={device.name}
+  description={`Project Scalar ${build.version} for the ${device.name} (${device.codename}): download, install steps and changes.`}
+>
+  <div class="launch">
+    <div>
+      <h1 style={`--length: ${device.name.length}`}>{device.name}</h1>
+      <p>
+        {build.version} is ready for {device.codename}. Built on {build.date}, with the{' '}
+        <span class="patch">{build.patch}</span> security patch.
+      </p>
+      <p class="actions">
+        <a class="button" href={build.url}>Download {build.size}</a>
+        <a class="button quiet" href="#install">Install it</a>
+      </p>
+    </div>
+    <Image
+      src={wallpaper}
+      widths={[800, 1400, 2000]}
+      sizes="(max-width: 700px) 60vw, 128vw"
+      quality={45}
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+    />
+    <svg height={FADE.length * 18} aria-hidden="true">
+      {FADE.map((size, row) => (
+        <line x2="110%" y1={row * 18 + 9} y2={row * 18 + 9} stroke-width={size} stroke-dasharray="0 18" />
+      ))}
+    </svg>
+  </div>
+
+  <ol class="steps content" id="install">
+    <li>
+      <div>
+        <h2>1. Get the files</h2>
+        <p>The zip is the system.{device.images.length > 0 && ' The images are for fastboot.'}</p>
+      </div>
+      <ul class="list files">
+        {files.map(({ name, size, url }) => <li><a href={url}>{name}</a> <span>{size}</span></li>)}
+      </ul>
+    </li>
+    <li>
+      <div>
+        <h2>2. Check the zip</h2>
+        <p>Its SHA-256 must be the same as this one.</p>
+      </div>
+      <div class="commands">
+        <pre tabindex="0"><code>{build.sha256}</code></pre>
+        <button class="button" type="button">Copy</button>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>3. Flash it</h2>
+        {install.map((item) => <p>{item}</p>)}
+        <p>Sideload the zip in recovery. A clean flash erases your phone, so back it up first.</p>
+      </div>
+      <div class="commands">
+        <pre tabindex="0"><code>adb sideload {build.filename}</code></pre>
+        <button class="button" type="button">Copy</button>
+      </div>
+    </li>
+  </ol>
+
+  {latest && (
+    <section class="changes content" id="changes">
+      <div>
+        <h2>What changed</h2>
+        <p><a href={`${repo}/blob/17/changelogs/${device.codename}.md`}>Every changelog</a></p>
+      </div>
+      <ul>{latest.items.map((item) => <li>{item}</li>)}</ul>
+    </section>
+  )}
+
+  <section class="changes content">
+    <h2>Who made it</h2>
+    <div class="maker">
+      <div class="portrait">
+        <Image src={device.avatar} width={460} height={460} alt="" />
+        <canvas></canvas>
+      </div>
+      <div>
+        <h3>{device.maintainer}</h3>
+        <p>Maintains the {device.name}</p>
+        <p class="links">
+          <a href={device.github}>GitHub</a>
+          {device.telegram && <a href={device.telegram}>Telegram</a>}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="changes content">
+    <h2>With help from</h2>
+    <ul>
+      {thanks.map((item) => <li>{item}</li>)}
+      <li>
+        <a href="https://images.nasa.gov/details/iss059e008350">NASA</a> for the wallpaper, the Gulf of
+        St. Lawrence from the International Space Station
+      </li>
+    </ul>
+  </section>
+
+  <script>
+    import '../../copy';
+    import '../../portrait';
+  </script>
+</Base>

@@ -8,7 +8,7 @@ npm run dev
 npm test
 ```
 
-The device list and downloads come from
+The device pages, with their downloads, changelogs and notes, come from
 [official_devices](https://github.com/prjkt-scalar/official_devices) at build time. The site
 deploys on every push to `main` and every 6 hours. To show a new build right away, run the Deploy
 workflow by hand.

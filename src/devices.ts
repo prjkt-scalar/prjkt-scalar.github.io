@@ -9,12 +9,21 @@ export interface Device {
   user: string;
   avatar: string;
   telegram?: string;
-  build?: { date: string; size: string; patch: string; url: string };
+  build?: { version: string; date: string; size: string; patch: string; url: string; filename: string; sha256: string };
+  images: { name: string; size: string; url: string }[];
+  changes: Section[];
+  notes: Section[];
+}
+
+interface Section {
+  title: string;
+  items: string[];
 }
 
 interface OtaBuild {
   datetime: number;
-  files: { size: number; os_patch_level: string; url: string }[];
+  version: string;
+  files: { filename: string; size: number; os_patch_level: string; sha256: string; url: string }[];
 }
 
 // A failed request stops the build, so the live site keeps its last good device list.
@@ -24,14 +33,47 @@ async function getJson(url: string, headers: HeadersInit = {}) {
   return response.json();
 }
 
+async function getSections(url: string) {
+  const response = await fetch(url);
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+  return toSections(await response.text());
+}
+
+export function toSections(text: string) {
+  const sections: Section[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const item = line.match(/^\s*[-*•]\s+(.+)/)?.[1];
+    const last = sections.at(-1);
+    if (item) {
+      if (last) last.items.push(item);
+      else sections.push({ title: '', items: [item] });
+    } else if (/^\s+\S/.test(line) && last?.items.length) {
+      last.items.push(`${last.items.pop()} ${line.trim()}`);
+    } else if (/[^\d\s-]|^\d{4}-\d\d-\d\d$/.test(line)) {
+      sections.push({ title: line.trim(), items: [] });
+    }
+  }
+  return sections;
+}
+
+function toSize(bytes: number) {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
+  if (bytes >= 1024 ** 2) return `${Math.round(bytes / 1024 ** 2)} MiB`;
+  return `${Math.ceil(bytes / 1024)} KiB`;
+}
+
 export function toBuild(builds: OtaBuild[]): Device['build'] {
   if (!builds.length) return undefined;
-  const { datetime, files } = builds[0];
+  const { datetime, version, files } = builds[0];
   return {
+    version,
     date: new Date(datetime * 1000).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' }),
-    size: `${(files[0].size / 1024 ** 3).toFixed(2)} GiB`,
+    size: toSize(files[0].size),
     patch: files[0].os_patch_level,
     url: files[0].url,
+    filename: files[0].filename,
+    sha256: files[0].sha256,
   };
 }
 
@@ -46,24 +88,38 @@ let devices: Promise<Device[]> | undefined;
 
 export const getDevices = () => (devices ??= fetchDevices());
 
+async function getImages(build: Device['build'], headers: HeadersInit) {
+  const [, repo, tag] = build?.url.match(/github\.com\/(.+)\/releases\/download\/([^/]+)/) ?? [];
+  if (!tag) return [];
+  const { assets } = await getJson(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, headers);
+  return (assets as { name: string; size: number; browser_download_url: string }[])
+    .filter(({ name }) => name.endsWith('.img'))
+    .map(({ name, size, browser_download_url: url }) => ({ name, size: toSize(size), url }));
+}
+
 async function fetchDevices(): Promise<Device[]> {
   const token = process.env.GITHUB_TOKEN;
+  const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
   const files: { name: string }[] = await getJson(
     `https://api.github.com/repos/${REPO}/contents/devices?ref=${BRANCH}`,
-    token ? { Authorization: `Bearer ${token}` } : {},
+    headers,
   );
   const raw = `https://raw.githubusercontent.com/${REPO}/${BRANCH}`;
   return Promise.all(
     files
       .filter((file) => file.name.endsWith('.json'))
       .map(async ({ name }) => {
-        const [info, builds] = await Promise.all([
+        const codename = name.replace('.json', '');
+        const [info, builds, changes, notes] = await Promise.all([
           getJson(`${raw}/devices/${name}`),
           getJson(`${raw}/builds/${name}`),
+          getSections(`${raw}/changelogs/${codename}.md`),
+          getSections(`${raw}/notes/${codename}.md`),
         ]);
+        const build = toBuild(builds);
         const user = new URL(info.github).pathname.split('/')[1];
-        const avatar = await getAvatar(user);
-        return { ...info, user, avatar, codename: name.replace('.json', ''), build: toBuild(builds) };
+        const [avatar, images] = await Promise.all([getAvatar(user), getImages(build, headers)]);
+        return { ...info, user, avatar, codename, build, images, changes, notes };
       }),
   );
 }
