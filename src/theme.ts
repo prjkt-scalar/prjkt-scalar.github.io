@@ -13,9 +13,7 @@ function swap() {
   dispatchEvent(new Event('themechange'));
   try {
     localStorage.black = isBlack;
-  } catch {
-    // Storage is blocked, so the theme lasts until the next page.
-  }
+  } catch {}
 }
 
 button.addEventListener('click', async () => {

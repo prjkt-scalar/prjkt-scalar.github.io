@@ -191,9 +191,7 @@ const settings = [
         dataset.accent = input.value;
         try {
           localStorage.accent = input.value;
-        } catch {
-          // Storage is blocked, so the color lasts until the next page.
-        }
+        } catch {}
       });
     }
   </script>

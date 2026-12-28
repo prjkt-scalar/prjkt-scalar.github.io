@@ -1,6 +1,5 @@
 import { toGrid } from './dots';
 
-// The size of the large lock screen clock
 const COLUMNS = 11;
 const ROWS = 16;
 const SVG = 'http://www.w3.org/2000/svg';

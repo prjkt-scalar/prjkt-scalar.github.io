@@ -24,7 +24,6 @@ async function getJson(url: string, headers: HeadersInit = {}) {
   return response.json();
 }
 
-/** Takes the contents of builds/<codename>.json, newest build first. */
 export function toBuild(builds: OtaBuild[]): Device['build'] {
   if (!builds.length) return undefined;
   const { datetime, files } = builds[0];

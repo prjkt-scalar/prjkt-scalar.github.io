@@ -1,5 +1,3 @@
-// The screen-off animations of ElectronBeam in android_frameworks_base.
-
 import { isMotionReduced } from './motion';
 
 const screen = document.querySelector<HTMLElement>('#screen')!;

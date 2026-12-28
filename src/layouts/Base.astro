@@ -50,9 +50,7 @@ const accentRules = accents
         try {
           document.documentElement.dataset.accent = localStorage.accent ?? '';
           document.documentElement.toggleAttribute('data-black', localStorage.black === 'true');
-        } catch {
-          // Storage is blocked.
-        }
+        } catch {}
       }
     </script>
   </head>
