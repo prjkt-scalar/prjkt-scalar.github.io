@@ -1,181 +1,135 @@
 ---
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import wallpaper from '../assets/wallpaper.jpg';
-import Gradient from '../components/Gradient.astro';
 import { getDevices } from '../devices';
 import { toGrid } from '../dots';
 import Base from '../layouts/Base.astro';
 import { LETTERS } from '../letters';
-import { getRings } from '../rings';
 
-const devices = (await getDevices())
-  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
-  .map((device) => ({ ...device, display: getDisplay(device.codename) }));
-const halftone = await getImage({ src: wallpaper, width: 78 });
+const devices = (await getDevices()).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const released = devices
+  .filter(({ build }) => build)
+  .map((device) => ({ ...device, build: device.build!, display: getDisplay(device.codename) }))
+  .sort((a, b) => Date.parse(b.build.date) - Date.parse(a.build.date));
+const coming = devices.filter(({ build }) => !build);
 
 function getDisplay(codename: string) {
   const { columns, lit } = toGrid([codename.toUpperCase().replace(/[^A-Z0-9]/g, '_')], LETTERS);
-  const width = Math.max(39, columns + 4);
-  return {
-    width,
-    rows: Array.from({ length: 11 }, (_, row) => `M.5 ${row + 0.5}h${width}`).join(''),
-    lit: lit.map(([column, row]) => `M${column + 2.5} ${row + 2.5}h0`).join(''),
-  };
+  return { columns, dots: lit.map(([column, row]) => `M${column + 0.5} ${row + 0.5}h0`).join('') };
 }
 ---
 
-<Base title="Devices" description="Phones that run Project Scalar, with their downloads and maintainers." rings={false}>
-  <div class="finder">
-    <div>
-      <h1>Devices</h1>
-      <search>
-        <label class="hidden" for="query">Search devices</label>
-        <input
-          type="search"
-          id="query"
-          placeholder="Phone or codename"
-          enterkeyhint="search"
-          autocomplete="off"
-          spellcheck="false"
-        />
-      </search>
-
-      <ul id="devices">
-        {devices.map((device) => (
-          <li id={device.codename}>
-            <svg viewBox={`0 0 ${device.display.width} 11`} fill="none" stroke-linecap="round" aria-hidden="true">
-              <pattern
-                id={`photo-${device.codename}`}
-                width={device.display.width}
-                height="11"
-                patternUnits="userSpaceOnUse"
-              >
-                <image
-                  href={halftone.src}
-                  y={-0.08 * device.display.width}
-                  width={device.display.width}
-                  height={device.display.width}
-                />
-              </pattern>
-              <path d={device.display.rows} stroke={`url(#photo-${device.codename})`} stroke-width="0.26" stroke-dasharray="0 1" />
-              <path d={device.display.lit} stroke="currentColor" stroke-width="0.84" />
-            </svg>
-            <div>
-              <h2>
-                {device.build
-                  ? <a data-match href={`/devices/${device.codename}/`}>{device.name}</a>
-                  : <span data-match>{device.name}</span>}
-              </h2>
-              <p data-match>{device.codename}</p>
-            </div>
-            <a class="person" href={`/maintainers/#${device.user}`}>
-              <Image src={device.avatar} width={112} height={112} alt="" />
-              <span>
-                <strong data-match>{device.maintainer}</strong>
-                Maintainer
-              </span>
-            </a>
-            {device.build
-              ? (
-                <Fragment>
-                  <p>
-                    {device.build.version}, {device.build.date}.{' '}
-                    <a href={`/devices/${device.codename}/#changes`}>What changed</a>
-                  </p>
-                  <a class="button" href={device.build.url}>Download {device.build.size}</a>
-                </Fragment>
-              )
-              : <p>No build yet</p>}
-          </li>
-        ))}
-      </ul>
-
-      <p role="status" id="status"></p>
-      <p class="missing">
-        Not here? <a href="/build/">Build Scalar for your phone</a>, then{' '}
-        <a href="/maintainers/#join">become its maintainer</a>.
-      </p>
-    </div>
-
-    <div class="rings" aria-hidden="true">
-      <div class="phone">
-        <svg class="contours" viewBox="0 0 340 740" fill="none">
-          <Gradient gradientUnits="userSpaceOnUse" x1="-420" x2="640" y1="0" y2="0" />
-          {getRings(28, 30, 14).map(({ inner, outer }) => (
-            <Fragment>
-              <rect width="340" height="740" rx="54" stroke="url(#lawrence)" stroke-width={outer.toFixed(1)} />
-              <rect width="340" height="740" rx="54" class="cut" stroke-width={inner} />
-            </Fragment>
-          ))}
-        </svg>
-        <div class="display">
-          <Image
-            src={wallpaper}
-            widths={[480, 760]}
-            sizes="(max-width: 900px) 160px, 435px"
-            quality={60}
-            alt=""
-            loading="eager"
-          />
-          <time></time>
-          <p id="model">{devices[0]?.name}</p>
-          <svg class="dots" viewBox="0 0 11 16"></svg>
-        </div>
-      </div>
-    </div>
+<Base title="Devices" description="Phones that run Project Scalar, with their downloads and maintainers.">
+  <div class="intro">
+    <h1>Devices</h1>
+    <search>
+      <label class="hidden" for="query">Search devices</label>
+      <input
+        type="search"
+        id="query"
+        placeholder="Phone or codename"
+        enterkeyhint="search"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </search>
   </div>
 
+  <div class="content">
+    <ul id="devices">
+      {released.map(({ build, display, changes: [latest], ...device }, index) => (
+        <li id={device.codename} data-device>
+          <div class="view">
+            <Image
+              src={wallpaper}
+              widths={[800, 1400, 2000]}
+              sizes="(max-width: 1100px) 115vw, 95vw"
+              quality={45}
+              alt=""
+              loading={index ? 'lazy' : 'eager'}
+            />
+            <svg viewBox={`0 0 ${display.columns} 7`} preserveAspectRatio="xMinYMin" aria-hidden="true">
+              <path d={display.dots} />
+            </svg>
+          </div>
+          <div class="about">
+            <div>
+              <h2><a data-match href={`/devices/${device.codename}/`}>{device.name}</a></h2>
+              <p><span data-match>{device.codename}</span>, {build.version} from {build.date}</p>
+              <a class="button" href={build.url}>Download {build.size}</a>
+              <a class="person" href={`/maintainers/#${device.user}`}>
+                <Image src={device.avatar} width={112} height={112} alt="" />
+                <span>
+                  <strong data-match>{device.maintainer}</strong>
+                  Maintainer
+                </span>
+              </a>
+            </div>
+            {latest && (
+              <div>
+                <h3>What changed</h3>
+                <ul>{latest.items.slice(0, 5).map((item) => <li>{item}</li>)}</ul>
+                <p><a href={`/devices/${device.codename}/#changes`}>All {latest.items.length} changes</a></p>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    {coming.length > 0 && (
+      <section id="coming">
+        <h2>In the works</h2>
+        <ul class="list">
+          {coming.map((device) => (
+            <li id={device.codename} data-device>
+              <div>
+                <h3 data-match>{device.name}</h3>
+                <p data-match>{device.codename}</p>
+              </div>
+              <a class="person" href={`/maintainers/#${device.user}`}>
+                <Image src={device.avatar} width={112} height={112} alt="" />
+                <strong data-match>{device.maintainer}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p role="status" id="status"></p>
+  </div>
+
+  <section class="join">
+    <h2>Your phone isn’t here?</h2>
+    <p>
+      <a href="/build/">Build Scalar for it</a>, then <a href="/maintainers/#join">become its maintainer</a>.
+    </p>
+  </section>
+
   <script>
-    import '../phone-clock';
-    import { matches, toPatterns } from '../search';
+    import { highlight, matches, toPatterns } from '../search';
 
     const query = document.querySelector<HTMLInputElement>('#query')!;
-    const list = document.querySelector('#devices')!;
+    const coming = document.querySelector<HTMLElement>('#coming');
     const status = document.querySelector('#status')!;
-    const model = document.querySelector('#model')!;
-    const devices = [...list.querySelectorAll('li')].map((element) => {
+    const devices = [...document.querySelectorAll<HTMLElement>('[data-device]')].map((element) => {
       const nodes = [...element.querySelectorAll('[data-match]')].map((e) => e.firstChild as Text);
       const text = nodes.map((node) => node.data).join('\n');
-      return { element, nodes, text, name: nodes[0].data };
+      return { element, nodes, text };
     });
 
     function search() {
       const patterns = toPatterns(query.value);
       const found = devices.filter(({ text }) => matches(text, patterns));
       for (const device of devices) device.element.hidden = !found.includes(device);
+      if (coming) coming.hidden = !coming.querySelector('li:not([hidden])');
       status.textContent = found.length ? '' : `No phone matches “${query.value.trim()}”.`;
-      if (found.length) model.textContent = found[0].name;
-      if ('highlights' in CSS) highlight(found.flatMap(({ nodes }) => nodes), patterns);
+      highlight(found.flatMap(({ nodes }) => nodes), patterns);
     }
 
-    function highlight(nodes: Text[], patterns: RegExp[]) {
-      const highlight = new Highlight();
-      for (const node of nodes) {
-        for (const match of patterns.flatMap((pattern) => [...node.data.matchAll(pattern)])) {
-          const range = new Range();
-          range.setStart(node, match.index);
-          range.setEnd(node, match.index + match[0].length);
-          highlight.add(range);
-        }
-      }
-      CSS.highlights.set('match', highlight);
-    }
-
-    query.addEventListener('input', () => {
-      search();
-      // On a phone the keyboard hides half of the page, so the results move up to the field.
-      const isNarrow = matchMedia('(max-width: 900px)').matches;
-      if (isNarrow || list.getBoundingClientRect().top < query.getBoundingClientRect().bottom) {
-        list.scrollIntoView();
-      }
-    });
+    query.addEventListener('input', search);
     query.addEventListener('change', () => query.blur());
     addEventListener('pageshow', search);
-
-    for (const { element, name } of devices) {
-      for (const event of ['pointerenter', 'focusin']) {
-        element.addEventListener(event, () => (model.textContent = name));
-      }
-    }
   </script>
 </Base>

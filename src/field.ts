@@ -148,7 +148,7 @@ function start(gl: WebGL2RenderingContext) {
 
   function layout() {
     const { clientWidth: width, clientHeight: height } = canvas;
-    const isWide = matchMedia('(min-width: 901px)').matches;
+    const isWide = matchMedia('(min-width: 1101px)').matches;
     ratio = Math.min(2, devicePixelRatio);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);

@@ -93,7 +93,10 @@ const FADE = [2, 4, 7, 10, 13, 16, 19, 22, 26];
     <section class="changes content" id="changes">
       <div>
         <h2>What changed</h2>
-        <p><a href={`${repo}/blob/17/changelogs/${device.codename}.md`}>Every changelog</a></p>
+        <p class="links">
+          <a href={`${repo}/blob/17/changelogs/${device.codename}.md`}>Older builds</a>
+          <a href="/changelog/">Changes for every phone</a>
+        </p>
       </div>
       <ul>{latest.items.map((item) => <li>{item}</li>)}</ul>
     </section>

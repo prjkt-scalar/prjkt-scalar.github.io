@@ -1,5 +1,7 @@
 const REPO = 'prjkt-scalar/official_devices';
 const BRANCH = '17';
+const token = process.env.GITHUB_TOKEN;
+const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
 
 export interface Device {
   codename: string;
@@ -32,6 +34,9 @@ async function getJson(url: string, headers: HeadersInit = {}) {
   if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   return response.json();
 }
+
+export const getFiles = (folder: string): Promise<{ name: string; download_url: string }[]> =>
+  getJson(`https://api.github.com/repos/${REPO}/contents/${folder}?ref=${BRANCH}`, headers);
 
 async function getSections(url: string) {
   const response = await fetch(url);
@@ -88,7 +93,7 @@ let devices: Promise<Device[]> | undefined;
 
 export const getDevices = () => (devices ??= fetchDevices());
 
-async function getImages(build: Device['build'], headers: HeadersInit) {
+async function getImages(build: Device['build']) {
   const [, repo, tag] = build?.url.match(/github\.com\/(.+)\/releases\/download\/([^/]+)/) ?? [];
   if (!tag) return [];
   const { assets } = await getJson(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, headers);
@@ -98,12 +103,7 @@ async function getImages(build: Device['build'], headers: HeadersInit) {
 }
 
 async function fetchDevices(): Promise<Device[]> {
-  const token = process.env.GITHUB_TOKEN;
-  const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-  const files: { name: string }[] = await getJson(
-    `https://api.github.com/repos/${REPO}/contents/devices?ref=${BRANCH}`,
-    headers,
-  );
+  const files = await getFiles('devices');
   const raw = `https://raw.githubusercontent.com/${REPO}/${BRANCH}`;
   return Promise.all(
     files
@@ -118,7 +118,7 @@ async function fetchDevices(): Promise<Device[]> {
         ]);
         const build = toBuild(builds);
         const user = new URL(info.github).pathname.split('/')[1];
-        const [avatar, images] = await Promise.all([getAvatar(user), getImages(build, headers)]);
+        const [avatar, images] = await Promise.all([getAvatar(user), getImages(build)]);
         return { ...info, user, avatar, codename, build, images, changes, notes };
       }),
   );

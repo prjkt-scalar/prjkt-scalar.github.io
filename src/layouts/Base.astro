@@ -2,9 +2,6 @@
 import { Font } from 'astro:assets';
 import '../styles/site.css';
 import { accents } from '../accents';
-import Gradient from '../components/Gradient.astro';
-import { LOGO } from '../logo';
-import { getRings } from '../rings';
 
 interface Props {
   title?: string;
@@ -18,6 +15,7 @@ const pages = [
   ['/devices/', 'Devices'],
   ['/maintainers/', 'Maintainers'],
   ['/features/', 'Features'],
+  ['/changelog/', 'Changelog'],
   ['/build/', 'Build'],
 ];
 
@@ -62,7 +60,9 @@ const accentRules = accents
             <path d="M80,6.5H28.25A21.75,21.75 0,0 0,28.25 50H55.75A21.75,21.75 0,0 1,55.75 93.5H4M206,6.5H158.5A26,26 0,0 0,132.5 32.5V67.5A26,26 0,0 0,158.5 93.5H206M240,112L290,13L340,112M376.5,0V93.5H442M464,112L514,13L564,112M600.5,100V6.5H648.5A25,25 0,0 1,648.5 56.5H600.5M634,56.5L683,108" />
           </svg>
         </a>
-        <nav>
+        <button class="menu" type="button" popovertarget="menu">Menu</button>
+        <nav id="menu" popover>
+          <button class="menu" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
           {pages.map(([href, label]) => (
             <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>
           ))}
@@ -83,19 +83,7 @@ const accentRules = accents
           <a href="https://github.com/prjkt-scalar">GitHub</a>
           <a href="https://github.com/prjkt-scalar/ota/releases">Releases</a>
         </p>
-        {rings && <svg viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-          <Gradient gradientUnits="userSpaceOnUse" x1="-2500" x2="420" y1="0" y2="0" />
-          <defs><path id="logo" d={LOGO} /></defs>
-          <g transform="translate(1290 80) scale(0.5)" fill="none" stroke-linejoin="round">
-            {getRings(62, 44, 24).map(({ inner, outer }) => (
-              <Fragment>
-                <use href="#logo" stroke="url(#lawrence)" stroke-width={outer.toFixed(1)} />
-                <use href="#logo" class="cut" stroke-width={inner} />
-              </Fragment>
-            ))}
-            <use href="#logo" fill="url(#lawrence)" />
-          </g>
-        </svg>}
+        {rings && <div class="wake"></div>}
       </footer>
     </div>
     <script>
