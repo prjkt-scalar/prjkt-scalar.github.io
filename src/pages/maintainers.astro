@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 const maintainers = [...Map.groupBy(await getDevices(), (device) => device.user)].sort(
   ([, [a]], [, [b]]) => a.maintainer.localeCompare(b.maintainer, 'en'),
 );
+const repo = 'https://github.com/prjkt-scalar/official_devices';
 ---
 
 <Base title="Maintainers" description="The people who build Project Scalar for each phone.">
@@ -36,11 +37,21 @@ const maintainers = [...Map.groupBy(await getDevices(), (device) => device.user)
 
   <section class="join" id="join">
     <h2>Have another phone?</h2>
-    <p>
-      You can maintain it. Calls, data, Wi-Fi, audio and camera must work with SELinux enforcing, and
-      the kernel source must be public.{' '}
-      <a href="https://github.com/prjkt-scalar/official_devices#adding-a-device">See how to add a device</a>
-    </p>
+    <div>
+      <p>
+        You can maintain it if you own it and have already built Scalar for it. Calls, data, Wi-Fi,
+        audio and camera must work with SELinux enforcing, and your sources must be public.
+      </p>
+      <ul>
+        <li>We cannot provide a build server. Rent one or bring your own PC.</li>
+        <li>No weird tweaks: no overclocks, no rooted kernel, no placebo.</li>
+        <li>AI is fine, full clanker is not. You push it, you own it.</li>
+      </ul>
+      <p class="actions">
+        <a class="button" href={`${repo}/issues/new?template=maintainer.yml`}>Apply</a>
+        <a class="button quiet" href={`${repo}#minimum-requirements`}>Read the requirements</a>
+      </p>
+    </div>
   </section>
 
   <script>
